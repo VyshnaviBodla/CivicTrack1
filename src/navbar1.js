@@ -76,3 +76,53 @@ function Navbar() {
     </nav>
   );
 }
+// NAVIGATION
+
+function Navbar() {
+  const user = getUser();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const logout = () => {
+    localStorage.removeItem("civictrack_user");
+    navigate("/login");
+  };
+
+  return (
+    <nav className="navbar">
+      <Link to="/" className="logo">
+        <Leaf /> CivicTrack
+      </Link>
+
+      <button
+        className="menu-btn"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        {menuOpen ? <X /> : <Menu />}
+      </button>
+
+      <div className={`nav-links ${menuOpen ? "active" : ""}`}>
+        {user ? (
+          <>
+            <Link to={user.role === "admin" ? "/admin" : "/dashboard"}>
+              Dashboard
+            </Link>
+
+            <span>{user.name}</span>
+
+            <button onClick={logout}>
+              <LogOut size={16} /> Logout
+            </button>
+          </>
+        ) : (
+          <>
+            <Link to="/">Home</Link>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+          </>
+        )}
+      </div>
+    </nav>
+  );
+}
+

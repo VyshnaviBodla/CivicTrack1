@@ -1,5 +1,5 @@
-import React, { useState } from "react";
 
+import React, { useState } from "react";
 import {
   Routes,
   Route,
@@ -36,9 +36,7 @@ import {
   updateComplaint
 } from "./services/complaintService";
 
-// ======================================
 // AUTHENTICATION
-// ======================================
 
 const getUser = () => {
   try {
@@ -66,9 +64,7 @@ const statuses = [
   "Rejected"
 ];
 
-// ======================================
 // PROTECTED ROUTE
-// ======================================
 
 function ProtectedRoute({ children, role }) {
   const user = getUser();
@@ -89,3 +85,12 @@ function ProtectedRoute({ children, role }) {
   return children;
 }
 
+
+
+
+
+
+
+
+
+export default App;
