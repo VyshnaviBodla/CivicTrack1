@@ -1,0 +1,234 @@
+// ======================================
+// ADMIN COMPLAINT EDITOR
+// ======================================
+
+function AdminComplaintEditor({ complaint, onSave }) {
+  const [form, setForm] = useState({
+    status: complaint.status || "Pending",
+    priority: complaint.priority || "Medium",
+    department: complaint.department || "Not Assigned",
+    officer: complaint.officer || "",
+    adminRemarks: complaint.adminRemarks || "",
+    resolutionNotes: complaint.resolutionNotes || "",
+    rejectionReason: complaint.rejectionReason || "",
+    resolutionPhoto: complaint.resolutionPhoto || ""
+  });
+
+  const change = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const uploadResolution = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select a valid image.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 1024 * 1024) {
+      alert("Please select an image smaller than 1 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      setForm((prev) => ({
+        ...prev,
+        resolutionPhoto: reader.result
+      }));
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const save = (e) => {
+    e.preventDefault();
+
+    if (
+      form.status === "Rejected" &&
+      !form.rejectionReason.trim()
+    ) {
+      alert("Please provide a rejection reason.");
+      return;
+    }
+
+    if (
+      form.status === "Resolved" &&
+      !form.resolutionNotes.trim()
+    ) {
+      alert("Please enter resolution notes.");
+      return;
+    }
+
+    try {
+      updateComplaint(complaint.id, {
+        ...form,
+        adminRemarks:
+          form.status === "Rejected"
+            ? form.rejectionReason
+            : form.adminRemarks
+      });
+
+      alert("Complaint updated successfully!");
+
+      onSave();
+    } catch (error) {
+      console.error(error);
+      alert("Unable to update complaint.");
+    }
+  };
+
+  return (
+    <form
+      className="panel issue-form"
+      onSubmit={save}
+    >
+
+      <h2>Manage Complaint: {complaint.id}</h2>
+
+      {complaint.photo && (
+        <img
+          className="preview-image"
+          src={complaint.photo}
+          alt="Reported issue"
+        />
+      )}
+
+      <p>
+        <b>Citizen:</b> {complaint.citizenName}
+      </p>
+
+      <p>
+        <b>Description:</b> {complaint.description}
+      </p>
+
+      <p>
+        <b>Location:</b> {complaint.location}
+      </p>
+
+      <label>Department Assignment</label>
+
+      <select
+        name="department"
+        value={form.department}
+        onChange={change}
+      >
+
+        <option>Not Assigned</option>
+
+        {departments.map((d) => (
+          <option key={d} value={d}>
+            {d}
+          </option>
+        ))}
+
+      </select>
+
+      <label>Assign Officer</label>
+
+      <input
+        name="officer"
+        value={form.officer}
+        onChange={change}
+        placeholder="Enter officer name"
+      />
+
+      <label>Priority</label>
+
+      <select
+        name="priority"
+        value={form.priority}
+        onChange={change}
+      >
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+        <option>Critical</option>
+      </select>
+
+      <label>Complaint Status</label>
+
+      <select
+        name="status"
+        value={form.status}
+        onChange={change}
+      >
+
+        {statuses.map((s) => (
+          <option key={s} value={s}>
+            {s}
+          </option>
+        ))}
+
+      </select>
+
+      {form.status === "Rejected" && (
+        <>
+          <label>Reason for Rejection</label>
+
+          <textarea
+            name="rejectionReason"
+            value={form.rejectionReason}
+            onChange={change}
+            required
+          />
+        </>
+      )}
+
+      <label>Administrative Remarks</label>
+
+      <textarea
+        name="adminRemarks"
+        value={form.adminRemarks}
+        onChange={change}
+      />
+
+      {form.status === "Resolved" && (
+        <>
+
+          <label>Resolution Notes</label>
+
+          <textarea
+            name="resolutionNotes"
+            value={form.resolutionNotes}
+            onChange={change}
+            required
+          />
+
+          <label>Upload Completion Photograph</label>
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={uploadResolution}
+          />
+
+          {form.resolutionPhoto && (
+            <img
+              className="preview-image"
+              src={form.resolutionPhoto}
+              alt="Completed work"
+            />
+          )}
+
+        </>
+      )}
+
+      <button className="primary-btn" type="submit">
+        Save Complaint Updates
+      </button>
+
+    </form>
+  );
+}
